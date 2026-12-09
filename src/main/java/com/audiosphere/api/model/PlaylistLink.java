@@ -3,7 +3,13 @@ package com.audiosphere.api.model;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "links")
+@Table(
+        name = "links",
+        indexes = @Index(
+                name = "idx_links_user_id_url",
+                columnList = "user_id, url"
+        )
+)
 public class PlaylistLink {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -3,7 +3,6 @@ package com.audiosphere.api.service;
 import com.audiosphere.api.dto.RecommendationRequest;
 import com.audiosphere.api.dto.RecommendationResponse;
 import com.audiosphere.api.dto.RecommendationSeed;
-import com.audiosphere.api.model.PlaylistLink;
 import com.audiosphere.api.repository.PlaylistLinkRepository;
 
 import java.util.List;
@@ -37,19 +36,14 @@ public class RecommendationService {
             String preferredGenre) {
 
         int limit = Math.max(1, Math.min(requestedLimit, 30));
-        List<PlaylistLink> savedTracks = playlistRepository.findByUserId(userId);
 
-        if (savedTracks.isEmpty()) {
+        // Projection query retrieves only title, artist, genre and release year.
+        List<RecommendationSeed> seeds =
+                playlistRepository.findRecommendationSeedsByUserId(userId);
+
+        if (seeds.isEmpty()) {
             return List.of();
         }
-
-        List<RecommendationSeed> seeds = savedTracks.stream()
-                .map(track -> new RecommendationSeed(
-                        track.getTitle(),
-                        track.getArtist(),
-                        track.getGenre(),
-                        track.getReleaseYear()))
-                .toList();
 
         RecommendationRequest request =
                 new RecommendationRequest(seeds, limit, preferredGenre);

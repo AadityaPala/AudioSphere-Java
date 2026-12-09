@@ -11,7 +11,6 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/links")
@@ -29,7 +28,7 @@ public class PlaylistController {
 
         return repository.findByUserId(userId).stream()
                 .map(PlaylistController::toSongResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @PostMapping
