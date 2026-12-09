@@ -13,6 +13,5 @@ public record AddSongRequest(
     String albumArtUrl,
     String genre,
     String releaseYear,
-    String lyrics,
-    String artist
+    String lyrics
 ) {}
