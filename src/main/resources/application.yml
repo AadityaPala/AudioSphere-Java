@@ -24,18 +24,19 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          jwk-set-uri: "${CAS_URL}"
+          # Spring Security automatically fetches and caches the RS256 public keys from here!
+          jwk-set-uri: ${CAS_URL}
+  
+  management:
+    endpoints:
+      web:
+        exposure:
+          include: health,prometheus
+    metrics:
+      tags:
+        application: audiosphere-api
 
-# Python recommendation service
+# Python FastAPI recommendation service
 python:
   service:
-    url: ${PYTHON_SERVICE_URL}
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,prometheus
-  metrics:
-    tags:
-      application: audiosphere-api
+    url: ${PYTHON_SERVICE_URL:http://localhost:8000}
