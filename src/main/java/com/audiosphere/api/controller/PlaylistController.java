@@ -64,7 +64,9 @@ public class PlaylistController {
                 link.getAlbumArtUrl(),
                 link.getGenre(),
                 link.getReleaseYear(),
-                link.getLyrics());
+                link.getLyrics(),
+                link.getArtist()
+        );
     }
 
     @DeleteMapping
