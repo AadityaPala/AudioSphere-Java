@@ -2,9 +2,11 @@ package com.audiosphere.api.controller;
 
 import com.audiosphere.api.dto.AddSongRequest;
 import com.audiosphere.api.dto.SongResponse;
+import com.audiosphere.api.dto.TrendingTrackResponse;
 import com.audiosphere.api.model.PlaylistLink;
 import com.audiosphere.api.repository.PlaylistLinkRepository;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -29,6 +31,17 @@ public class PlaylistController {
         return repository.findByUserId(userId).stream()
                 .map(PlaylistController::toSongResponse)
                 .toList();
+    }
+
+    /**
+     * Publicly aggregated chart data, with no user-level information exposed.
+     * Authentication is still required by the application's security filter.
+     */
+    @GetMapping("/trending")
+    public List<TrendingTrackResponse> getMostAddedTracks(
+            @RequestParam(defaultValue = "12") int limit) {
+        int safeLimit = Math.max(1, Math.min(limit, 30));
+        return repository.findMostAddedTracks(PageRequest.of(0, safeLimit));
     }
 
     @PostMapping

@@ -5,10 +5,10 @@ import jakarta.persistence.*;
 @Entity
 @Table(
         name = "links",
-        indexes = @Index(
-                name = "idx_links_user_id_url",
-                columnList = "user_id, url"
-        )
+        indexes = {
+                @Index(name = "idx_links_user_id_url", columnList = "user_id, url"),
+                @Index(name = "idx_links_url", columnList = "url")
+        }
 )
 public class PlaylistLink {
     @Id

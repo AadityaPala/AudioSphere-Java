@@ -1,7 +1,9 @@
 package com.audiosphere.api.repository;
 
 import com.audiosphere.api.dto.RecommendationSeed;
+import com.audiosphere.api.dto.TrendingTrackResponse;
 import com.audiosphere.api.model.PlaylistLink;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -50,4 +52,26 @@ public interface PlaylistLinkRepository extends JpaRepository<PlaylistLink, Long
     int deleteByUserIdAndUrl(
             @Param("userId") String userId,
             @Param("url") String url);
+
+    /**
+     * Rank tracks by the number of distinct users who currently have them
+     * saved. This intentionally represents an all-time "most added" chart:
+     * the playlist table does not retain deleted playlist entries or play events.
+     */
+    @Transactional(readOnly = true)
+    @Query("""
+            select new com.audiosphere.api.dto.TrendingTrackResponse(
+                link.url,
+                link.title,
+                link.artist,
+                link.albumArtUrl,
+                link.url,
+                count(distinct link.userId),
+                'audiosphere'
+            )
+            from PlaylistLink link
+            group by link.url, link.title, link.artist, link.albumArtUrl
+            order by count(distinct link.userId) desc, link.title asc
+            """)
+    List<TrendingTrackResponse> findMostAddedTracks(Pageable pageable);
 }
